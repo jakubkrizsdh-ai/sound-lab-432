@@ -117,7 +117,7 @@ Sběrnice: suchý signál + konvoluční prostor (generovaná IR 2,2 s, vyšší
 - Tomy a kopák: kromě sinusového těla vrstva `harmonics()` – PeriodicWave s 2.–6. harmonickou (1; 0,6; 0,4; 0,25; 0,15), stejný sjezd výšky, kratší doznění. Nese výšku bubnu na reproduktoru telefonu (chybějící základní tón si ucho doplní).
 - `damp()` tlumí jen výstup hlasu (`setTargetAtTime` bez podržení); `silenceOut` = `cancelScheduledValues` + `setTargetAtTime` (bez čtení `value`).
 
-## Conga (0.10.0) – `congas/`
+## Conga (0.10.0) – `congas/` (ODSTRANĚNO v 0.12.0)
 - `congaHit(ctx, dest, pad, tuning, v, when)`: model módů blány (sinusové módy s obálkou) + šum dotyku ruky.
   - otevřený: f, 1,52f, 1,98f, 2,44f + tělo 0,5f, doznění 0,45 / 0,6 / 0,75 s (quinto / conga / tumba);
   - slap: utlumený základ, módy 2,44–5,2f, ostrý šum (horní propust 1,4 kHz + špička 3,2 kHz);
@@ -125,8 +125,13 @@ Sběrnice: suchý signál + konvoluční prostor (generovaná IR 2,2 s, vyšší
 - Opakovaný úder na stejný buben: `damp()` na výstupu hlasu (τ = 80 ms), max. 3 hlasy na buben.
 - Skladba: `SongNote.drum` = `buben.úder` (např. `tumba.open`), `TrackSound.congaTuning`.
 
-## Bonga (0.11.0) – `congas/` (společné s conga)
+## Bonga (0.11.0) – ODSTRANĚNO v 0.12.0
 - `congaHit` přijímá údery conga i bonga (`HandPad`). Bonga: doznění 0,30 / 0,38 s, jasnější dotyk (pásmo 3,2 kHz) a plesk (horní propust 2,2 kHz, špička 4,5 kHz); nový úder `thumb` (palec do středu): f + 0,62f, 120 ms. Cesty conga beze změny.
 
-## Cajon (0.11.0) – `cajon/`
+## Cajon (0.11.0) – ODSTRANĚNO v 0.12.0
 - `cajonHit(ctx, dest, pad, wires, v, when)`: bas = rezonance bedny 92 Hz (sjezd 1,3×) + deska 184 / 265 Hz; tón = deska 150 / 235 / 372 Hz + dotyk 1,3 kHz; slap = šum (1,5 kHz+, špička 2,8 kHz) + vysoké módy desky; prsty = tichý šum 2,2 kHz. Struny: šum 2,6–5,2 kHz + 3,4 kHz, délka podle úderu. Nový úder přitlumí předchozí (τ = 120 ms), max. 4 hlasy.
+
+## Konec hlasu – známá hlasitost (0.12.0)
+- `silenceOut(ctx, out, t, tau, from)`: doznění výstupu hlasu začíná z hlasitosti `from`, kterou hlas zná sám (handpan 0,42; nástroje hodnota výstupu při vzniku; bicí úroveň po přitlumení spočtená z času). Nečte se `AudioParam.value` a nespoléhá se na to, odkud prohlížeč začne první `setTargetAtTime`.
+- Přitlumení bubnu (`damp`): `setValueAtTime(level)` + `setTargetAtTime(0, τ = 70 ms)`.
+- Handpan nad 24 hlasů: ztlumí se hlas s nejnižší odhadnutou hlasitostí (síla × e^(−Δt·ln1000/doznění)).

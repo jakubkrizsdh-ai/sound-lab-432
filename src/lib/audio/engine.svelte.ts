@@ -71,10 +71,12 @@ export function fadeOut(param: AudioParam, t: number, tau: number): void {
  * Pojistka konce hlasu: výstupní zesilovač hlasu (bez vlastní automatizace) ztlumí a po doznění odpojí.
  * I kdyby některá složka nešla zastavit, hlas jistě utichne a nezatěžuje procesor.
  */
-export function silenceOut(ctx: BaseAudioContext, out: GainNode, t: number, tau = 0.015): void {
-  // bez podržení hodnoty: doznění navazuje na předchozí automatizaci (nebo stálou hlasitost) – spolehlivé i v Safari
+export function silenceOut(ctx: BaseAudioContext, out: GainNode, t: number, tau: number, from: number): void {
+  // Výchozí hlasitost `from` zná hlas sám (nečte se z prohlížeče): doznění tak nikdy nezačne z jiné hodnoty.
+  // (Bez ní mohl prohlížeč začít doznění z výchozí hodnoty 1 → starý tón krátce hlasitě vyskočil.)
   try {
     out.gain.cancelScheduledValues(t);
+    out.gain.setValueAtTime(Math.max(0, from), t);
     out.gain.setTargetAtTime(0, t, tau);
   } catch { /* */ }
   if (!('startRendering' in ctx)) {

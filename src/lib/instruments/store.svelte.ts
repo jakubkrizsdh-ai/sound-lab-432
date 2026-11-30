@@ -6,7 +6,7 @@ import { engine, safeStop } from '../audio/engine.svelte';
 import { makeRoomImpulse } from '../handpan/voice';
 import type { Pitch } from '../tuning/systems';
 import {
-  INSTRUMENTS, MODAL, defaultCustom, sanitizeModal,
+  INSTRUMENT_ORDER, INSTRUMENTS, MODAL, defaultCustom, sanitizeModal,
   type InstrumentId, type KeysTuning, type ModalDef, type ScaleChoice
 } from './defs';
 import { fluteNote, modalRub, modalStrike, pianoNote, synthNote, type NoteVoice, type SynthPreset } from './voices';
@@ -50,7 +50,9 @@ function load(): Saved {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw) as Partial<Saved>;
-      return { current: s.current ?? 'handpan', settings: s.settings ?? {}, custom: sanitizeModal(s.custom ?? defaultCustom()) };
+      // nástroj, který už v aplikaci není (např. conga), → handpan
+      const current = s.current && (INSTRUMENT_ORDER as string[]).includes(s.current) ? s.current : 'handpan';
+      return { current, settings: s.settings ?? {}, custom: sanitizeModal(s.custom ?? defaultCustom()) };
     }
   } catch {
     /* ignorovat */

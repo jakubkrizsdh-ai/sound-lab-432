@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.12.0 – 2026-11-30 – Bez conga/bonga/cajonu, oprava přeskakování
+- Odstraněny nástroje **Conga, Bonga a Cajon** (podle autora se na ně nedalo hrát). Uložené skladby se načtou bez jejich stop; naposledy vybraný nástroj se vrátí na handpan.
+- Oprava: handpan (a další nástroje) při rychlé hře občas „přeskočil“ – při ztlumení předchozího tónu mohl prohlížeč (podezření na Safari) začít doznění z hodnoty 1 místo ze skutečné hlasitosti, starý tón krátce hlasitě vyskočil. Regrese z 0.9.4. Nyní každý hlas zná svou hlasitost a doznění z ní začíná vždy (handpan, nástroje, bicí i přitlumení bubnů).
+- Handpan: když zní příliš mnoho tónů najednou (víc než 24), ztlumí se nejtišší, ne nejstarší.
+- Zvuk tónů beze změny (porovnání vzorků, rozdíl < 1e-6).
+
 ## 0.11.0 – 2026-11-27 – Bonga a cajon
 - Nový nástroj **Bonga**: macho (menší, vlevo) a hembra; údery otevřený, slap, tlumený a palec (střed hlavy). Ladění přirozené (620 / 410 Hz) nebo v tónech obrázku (hembra A4 432 Hz, macho D5 576 Hz – čistá kvarta). Klávesy Q W A S (macho), E R D F (hembra).
 - Nový nástroj **Cajon**: přední deska se zónami – horní okraj slap, pod ním tón, střed a níž bas; tlačítka Prsty (tiché ghost údery) pro levou i pravou ruku; přepínač Struny (snare). Klávesy zrcadlově A S D F (levá ruka) a J K L ů (pravá), bas i mezerníkem.

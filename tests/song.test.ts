@@ -73,3 +73,14 @@ describe('skladba', () => {
     expect(sanitizeSong(null).tracks).toEqual([]);
   });
 });
+
+describe('odstraněné nástroje', () => {
+  it('stopy conga / bonga / cajon se při načtení vynechají, ostatní zůstanou', async () => {
+    const { sanitizeSong, emptySong } = await import('../src/lib/song/model');
+    const s = emptySong() as unknown as { tracks: unknown[] };
+    const tr = (instrument: string) => ({ id: instrument, name: instrument, sound: { instrument }, volumeDb: 0, pan: 0, reverb: 0, mute: false, solo: false, clips: [] });
+    s.tracks.push(tr('congas'), tr('handpan'), tr('bongos'), tr('cajon'), tr('drums'));
+    const back = sanitizeSong(JSON.parse(JSON.stringify(s)));
+    expect(back.tracks.map(t => t.sound.instrument)).toEqual(['handpan', 'drums']);
+  });
+});

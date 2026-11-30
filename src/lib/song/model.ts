@@ -5,15 +5,8 @@
  * Čistá data a výpočty – testovatelné, beze zvuku.
  */
 import type { PitchSource } from '../tuning/systems';
-import type { InstrumentId } from '../instruments/defs';
+import { INSTRUMENT_ORDER, type InstrumentId } from '../instruments/defs';
 import type { DrumId } from '../drums/kit';
-import type { HandPad, CongaTuning } from '../congas/kit';
-import type { CajonPad } from '../cajon/kit';
-
-/** bicí nebo conga: který buben / úder */
-export type PercId = DrumId | HandPad | CajonPad;
-/** nástroje bez výšky tónu v editoru (řádky = bubny / údery) */
-export const isPercussion = (instrument: string) => instrument === 'drums' || instrument === 'congas' || instrument === 'bongos' || instrument === 'cajon';
 import type { ModalDef } from '../instruments/defs';
 
 export const BEATS_PER_BAR = 4;
@@ -31,8 +24,8 @@ export interface SongNote {
   hz?: number;
   /** odkud frekvence pochází */
   src?: PitchSource;
-  /** bicí: který buben; conga: buben.úder (např. 'tumba.open') */
-  drum?: PercId;
+  /** bicí: který buben */
+  drum?: DrumId;
   /** zvláštní způsob hry: 'ding' (handpan), 'rub' (tření mísy) */
   variant?: 'ding' | 'rub';
 }
@@ -56,10 +49,6 @@ export interface TrackSound {
   decayScale?: number;
   kit?: 'acoustic' | 'electronic';
   drumTuning?: 'natural' | 'image';
-  /** conga a bonga: ladění */
-  congaTuning?: CongaTuning;
-  /** cajon: struny za deskou */
-  cajonWires?: boolean;
   synthPreset?: 'pad' | 'lead' | 'organ';
   cutoff?: number;
   release?: number;
@@ -166,7 +155,9 @@ export function snap(t: number, grid: number): number {
 export function sanitizeSong(raw: unknown): Song {
   const r = (raw ?? {}) as Partial<Song>;
   const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
-  const tracks = Array.isArray(r.tracks) ? r.tracks.slice(0, 32) : [];
+  // stopy nástrojů, které v aplikaci už nejsou (např. odstraněná conga, bonga, cajon), se vynechají
+  const known = (t: Partial<Track> | null | undefined) => !t?.sound?.instrument || (INSTRUMENT_ORDER as string[]).includes(t.sound.instrument);
+  const tracks = Array.isArray(r.tracks) ? (r.tracks as Partial<Track>[]).filter(known).slice(0, 32) : [];
   return {
     version: SONG_VERSION,
     name: typeof r.name === 'string' ? r.name.slice(0, 80) : 'Skladba',

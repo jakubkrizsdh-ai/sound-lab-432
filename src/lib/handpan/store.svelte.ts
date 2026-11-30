@@ -94,7 +94,21 @@ export function applyReverb() {
 }
 
 const byField = new Map<number, Voice>();
-const active: Voice[] = [];
+/** znějící údery: kdy a jak silně, pro odhad aktuální hlasitosti */
+const active: { voice: Voice; when: number; vel: number; decay: number }[] = [];
+
+/** Při překročení limitu ztlumí nejtišší znějící úder (ne nejstarší) – tichý konec není slyšet. */
+function stealQuietest(now: number) {
+  let k = 0;
+  let min = Infinity;
+  active.forEach((a, i) => {
+    const lvl = a.vel * Math.exp((-(now - a.when) * LN1000) / a.decay);
+    if (lvl < min) { min = lvl; k = i; }
+  });
+  const [x] = active.splice(k, 1);
+  safeStop(x?.voice, now);
+}
+const LN1000 = Math.log(1000);
 
 function play(field: Field, velocity: number) {
   const b = getBus();
@@ -104,14 +118,15 @@ function play(field: Field, velocity: number) {
   const voice = strike(b.ctx, b.input, field.pitch.hz, { velocity, decay: hp.decay, ding: field.kind === 'ding' });
   voice.onEnded = () => {
     engine.removeVoice(voice);
-    const i = active.indexOf(voice);
+    const i = active.findIndex(a => a.voice === voice);
     if (i >= 0) active.splice(i, 1);
     if (byField.get(field.index) === voice) byField.delete(field.index);
   };
   byField.set(field.index, voice);
-  active.push(voice);
+  const now = b.ctx.currentTime;
+  active.push({ voice, when: now, vel: velocity, decay: hp.decay * (field.kind === 'ding' ? 1.15 : 1) });
   engine.addVoice(voice);
-  while (active.length > MAX_STRIKES) safeStop(active.shift());
+  while (active.length > MAX_STRIKES) stealQuietest(now);
 }
 
 /** Úder do pole. Volat z pointerdown / keydown (gesto uživatele). */

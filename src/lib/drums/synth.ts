@@ -114,13 +114,22 @@ function finish(h: Hit): DrumVoice {
   for (const s of h.srcs) s.stop(h.end);
   let stopped = false;
   let damped = false;
+  // hlasitost výstupu (výstup nemá jinou automatizaci → hodnota je přesná) a čas přitlumení
+  const level = h.out.gain.value;
+  let dampAt = 0;
+  const DAMP_TAU = 0.07;
+  const levelAt = (t: number) => (damped ? level * Math.exp(-Math.max(0, t - dampAt) / DAMP_TAU) : level);
   const voice: DrumVoice = {
     damp(t: number) {
       if (stopped || damped) return;
       damped = true;
       // nový úder paličkou blánu přitlumí, ale nezastaví – výška bubnu zůstane slyšet.
-      // Tlumí se jen výstup hlasu (nemá jinou automatizaci) → žádné podržení hodnoty, spolehlivé i v Safari.
-      try { h.out.gain.setTargetAtTime(0, t, 0.07); } catch { /* */ }
+      // Tlumí se jen výstup hlasu, se známou výchozí hlasitostí (nečte se z prohlížeče) – spolehlivé i v Safari.
+      dampAt = t;
+      try {
+        h.out.gain.setValueAtTime(level, t);
+        h.out.gain.setTargetAtTime(0, t, DAMP_TAU);
+      } catch { /* */ }
     },
     stop(t = h.ctx.currentTime) {
       if (stopped) return;
@@ -129,7 +138,7 @@ function finish(h: Hit): DrumVoice {
         fadeOut(g.gain, t, 0.006);
       }
       for (const s of h.srcs) try { s.stop(t + 0.05); } catch { /* už zastaveno */ }
-      silenceOut(h.ctx, h.out, t, 0.006);
+      silenceOut(h.ctx, h.out, t, 0.006, levelAt(t));
     }
   };
   h.srcs[0]!.onended = () => {

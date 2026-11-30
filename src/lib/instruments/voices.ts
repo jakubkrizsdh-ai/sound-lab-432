@@ -34,6 +34,8 @@ type Src = OscillatorNode | AudioBufferSourceNode;
 /** Společná správa uzlů hlasu: rychlé utlumení, úklid a konec. */
 function makeVoice(ctx: BaseAudioContext, out: GainNode, parts: { src: Src; g: GainNode }[], main: Src, onRelease?: (t: number) => void): NoteVoice {
   let stopped = false;
+  // hlasitost výstupu hlasu (výstup nemá automatizaci → hodnota je přesná)
+  const level = out.gain.value;
   const voice: NoteVoice = {
     stop(t = ctx.currentTime) {
       if (stopped) return;
@@ -42,7 +44,7 @@ function makeVoice(ctx: BaseAudioContext, out: GainNode, parts: { src: Src; g: G
         fadeOut(p.g.gain, t, 0.012);
         try { p.src.stop(t + 0.08); } catch { /* už zastaveno */ }
       }
-      silenceOut(ctx, out, t);
+      silenceOut(ctx, out, t, 0.015, level);
     },
     release(t = ctx.currentTime) {
       if (!stopped) onRelease?.(t);

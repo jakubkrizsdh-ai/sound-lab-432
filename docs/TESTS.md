@@ -147,3 +147,15 @@ Simulace malého reproduktoru: horní propust 4. řádu 380 Hz. Odhad vnímané 
 - Prohlížeč: bonga – střed / kruh / okraj → palec / otevřený / slap, Tlumený, klávesy; cajon – zóny desky, Prsty, klávesy K ů mezerník J; nahrávání do Skladby → stopy Bonga a Cajon. Žádné chyby stránky. ✔
 - Export skladby conga + bonga + cajon: 8,8 s, špička −8,7 dBFS. ✔
 - Telefon 390 px: bonga i cajon čitelné, popisky nepřekrývají obruč. ✔
+
+## Přeskakování při rychlé hře – 0.12.0 (2026-11-30, Chrome, simulace chování Safari)
+Simulace: první automatizace výstupu `setTargetAtTime` začne z výchozí hodnoty parametru (1). Živě 60 klepnutí na handpan (30× E4, pak E4 / G4 / C4 náhodně, rozestupy 20–160 ms), nahráno REC. Skok = krátkodobá úroveň (5 ms) nad okolím (100 ms).
+
+| Verze | Prostředí | Špička | Max. skok | Okamžiků se skokem > 6 dB |
+| --- | --- | --- | --- | --- |
+| 0.11.0 | simulace Safari | −18,8 dBFS | 6,8 dB | **12** |
+| 0.11.0 | běžný Chrome | −22,5 dBFS | 5,6 dB | 0 |
+| 0.12.0 | simulace Safari | −21,5 dBFS | 5,4 dB | 0 |
+| 0.12.0 | běžný Chrome | −21,6 dBFS | 5,4 dB | 0 |
+
+Zvuk beze změny: handpan 1 úder, handpan / kalimba / kotel rychlé opakování – max. rozdíl vzorků proti 0.11.0 ≤ 3,6e-7. Načtení skladby se stopami conga / bonga / cajon → stopy vynechány (test). Ověřit na iPhonu autorem.

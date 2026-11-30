@@ -36,7 +36,8 @@ function clickBuffer(ctx: BaseAudioContext): AudioBuffer {
 export function strike(ctx: BaseAudioContext, dest: AudioNode, hz: number, o: StrikeOptions, when = ctx.currentTime): Voice {
   const v = Math.min(1, Math.max(0.02, o.velocity));
   const out = ctx.createGain();
-  out.gain.value = 0.42;
+  const level = 0.42;
+  out.gain.value = level;
   out.connect(dest);
   const nodes: { osc: OscillatorNode | AudioBufferSourceNode; g: GainNode }[] = [];
   let end = when;
@@ -82,7 +83,7 @@ export function strike(ctx: BaseAudioContext, dest: AudioNode, hz: number, o: St
         fadeOut(n.g.gain, t, 0.012);
         try { n.osc.stop(t + 0.08); } catch { /* už zastaveno */ }
       }
-      silenceOut(ctx, out, t);
+      silenceOut(ctx, out, t, 0.015, level);
     }
   };
   // konec hlasu = konec základního módu (dozní nejdéle)
