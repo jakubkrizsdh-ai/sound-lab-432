@@ -141,3 +141,9 @@ Sběrnice: suchý signál + konvoluční prostor (generovaná IR 2,2 s, vyšší
 - Záznam: vlastní uzel `soundlab-recorder` na `engine.output`. Rozbor od prvního zvuku + 120 ms: skok = RMS 5 ms nad RMS 100 ms > 7 dB; cvaknutí = |x[i] − x[i−1]| > 3 × 99,9. percentil téže nahrávky; mezera = digitální ticho > 3 ms.
 - Hodiny: každé 4 ms dvojice (performance.now, currentTime); zpomalení = okno ≥ 150 ms, kde hodiny zvuku ušly < 60 % času; poměr celkem.
 - Výkon: OfflineAudioContext, 24 současných úderů, 4 s → poměr k reálnému času.
+
+## Stabilní režim (0.13.0)
+- `audio.stable` (localStorage `soundlab.stable`, výchozí = iPhone/iPad): `latencyHint: 'balanced'`, master řetězec s `softCeiling()` (WaveShaper, lineární do −3 dBFS, tanh ke −1,5 dBFS, `oversample: 'none'`) místo AudioWorklet limiteru; žádný `addModule` při startu.
+- `engine.setStable(on)`: STOP ALL, zavře kontext; moduly si sběrnice vytvoří znovu (klíčované kontextem).
+- Omezení: REC a Test zvuku načtou AudioWorklet (nahrávání) – po jejich použití může Safari počítat zvuk opět ve vlákně workletu až do znovuotevření aplikace.
+- Export (OfflineAudioContext) dál používá AudioWorklet limiter.

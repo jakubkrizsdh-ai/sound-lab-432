@@ -77,6 +77,7 @@ export const en: Record<MessageKey, string> = {
   'sound.latencyNA': 'not reported',
   'sound.limiter': 'Limiter',
   'sound.limiterWorklet': 'AudioWorklet, ceiling −1 dBFS, 5 ms lookahead',
+  'sound.limiterNative': 'Built-in (stable mode)',
   'sound.limiterFallback': 'Fallback compressor (no AudioWorklet in this browser)',
   'sound.master': 'Master level',
   'sound.testTone': 'Test tone A 432 Hz',
@@ -428,6 +429,8 @@ export const en: Record<MessageKey, string> = {
   'diag.r.speed': '24 voices offline',
   'diag.r.realtime': 'real time',
   'diag.r.verdict': 'verdict',
+  'sound.stable': 'Stable sound (recommended for iPhone)',
+  'sound.stableHint': 'If the sound skips while playing: a simple built-in peak limiter instead of the custom one (which runs in a slower thread on iPhone), a bigger audio buffer and lighter animations. Instrument sounds do not change. On by default on iPhone.',
   'update.ready': 'A new version is available.',
   'update.reload': 'Reload'
 };

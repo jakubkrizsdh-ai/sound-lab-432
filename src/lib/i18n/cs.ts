@@ -76,6 +76,7 @@ export const cs = {
   'sound.latencyNA': 'prohlížeč neuvádí',
   'sound.limiter': 'Limiter',
   'sound.limiterWorklet': 'AudioWorklet, strop −1 dBFS, předstih 5 ms',
+  'sound.limiterNative': 'Vestavěný (stabilní režim)',
   'sound.limiterFallback': 'Náhradní kompresor (prohlížeč nemá AudioWorklet)',
   'sound.master': 'Hlavní hlasitost',
   'sound.testTone': 'Zkušební tón A 432 Hz',
@@ -427,6 +428,8 @@ export const cs = {
   'diag.r.speed': 'výpočet 24 tónů offline',
   'diag.r.realtime': 'reálného času',
   'diag.r.verdict': 'závěr',
+  'sound.stable': 'Stabilní zvuk (doporučeno pro iPhone)',
+  'sound.stableHint': 'Když zvuk při hraní přeskakuje: jednoduchý vestavěný omezovač špiček místo vlastního limiteru (ten na iPhonu běží v pomalejším vlákně), větší zvuková rezerva a úsporné animace. Zvuk nástrojů se nemění. Na iPhonu zapnuto automaticky.',
   'update.ready': 'Je k dispozici nová verze.',
   'update.reload': 'Načíst'
 } as const;

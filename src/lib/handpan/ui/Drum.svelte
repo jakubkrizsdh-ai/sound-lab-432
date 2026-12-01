@@ -94,6 +94,8 @@
   }
   @keyframes fade { from { opacity: calc(0.35 + 0.65 * var(--v)); } to { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .glow { animation-duration: 0.3s; } }
+  /* stabilní režim: bez rozmazaného stínu (náročný pro iPhone), krátký záblesk */
+  :global(html.lite) .glow { box-shadow: none; background: radial-gradient(circle, #e0b15a66 0%, #e0b15a1f 55%, transparent 72%); animation-duration: 0.35s; }
   .label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; line-height: 1; }
   .n { font-weight: 600; font-size: clamp(13px, 3.4vw, 18px); }
   .ding .n { font-size: clamp(16px, 4.4vw, 22px); }

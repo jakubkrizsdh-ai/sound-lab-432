@@ -167,3 +167,15 @@ Zvuk beze změny: handpan 1 úder, handpan / kalimba / kotel rychlé opakování
 | 0.12.0 + simulace Safari | 0 | 0 (1,5×) | 0 / 1,000 | nic nenalezeno ✔ |
 | kód 0.11.0 + simulace Safari (známá chyba) | 3 | 31 (6,5×) | 0 / 1,000 | chyba výpočtu ✔ |
 | umělé přetížení zvukového vlákna (5 ms / blok) | 1 | 0 (2,4×) | 58 / 0,575 | přetížení ✔ |
+
+## Stabilní zvuk – 0.13.0 (2026-12-01, offline Chrome)
+| Limiter | Master | Vstup | Špička | True-peak (4×) |
+| --- | --- | --- | --- | --- |
+| AudioWorklet | 0 / +6 dB | 0,7 | −1,00 dBFS | −0,99 dBFS |
+| vestavěný (WaveShaper) | 0 / +6 dB | 0,7 | −1,53 dBFS | −1,52 / −1,47 dBFS |
+| oba | −24 dB | 0,7 / 0,07 | −21,12 / −41,12 dBFS | shodně |
+
+- Vestavěný DynamicsCompressor zamítnut: špička −0,33 dBFS (nad stropem) a automatické dorovnání +1,7 dB i při běžné hlasitosti.
+- Při běžné hlasitosti: výstup WaveShaper = AudioWorklet posunutý o 5,00 ms (předstih), rozdíl po vyrovnání 8,0e-6. ✔
+- Prohlížeč s identitou iPhonu: režim zapnut automaticky, třída `lite`, limiter „Vestavěný“; vypnutí → AudioWorklet, opětovné zapnutí → vestavěný, bez chyb. ✔
+- Na iPhonu ověří autor.

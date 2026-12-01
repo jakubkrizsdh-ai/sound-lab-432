@@ -60,6 +60,7 @@
   img { width: 100%; height: 100%; display: block; pointer-events: none; }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .glow { fill: #e0b15a; mix-blend-mode: screen; animation: fade 0.45s ease-out forwards; }
+  :global(html.lite) .glow { mix-blend-mode: normal; opacity: 0.5; animation-duration: 0.3s; }
   @keyframes fade { from { opacity: calc(0.25 + 0.45 * var(--v)); } to { opacity: 0; } }
   .lbl rect { fill: #0b0d10d9; stroke: #ffffff40; stroke-width: 2; }
   .lbl text { fill: #f2f3f5; font: 600 34px var(--font); }

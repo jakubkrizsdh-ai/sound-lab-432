@@ -19,4 +19,5 @@
   .glow.round { border-radius: 50%; }
   @keyframes fade { from { opacity: calc(0.3 + 0.7 * var(--v)); } to { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .glow { animation-duration: 0.3s; } }
+  :global(html.lite) .glow { animation-duration: 0.35s; }
 </style>

@@ -13,6 +13,30 @@ export const MASTER_DEFAULT_DB = -24;
 export const MASTER_WARN_DB = -12;
 export const MAX_VOICES = 64;
 const MASTER_KEY = 'soundlab.masterDb';
+const STABLE_KEY = 'soundlab.stable';
+
+/** iPhone / iPad (i iPad, který se hlásí jako Mac). */
+export function isAppleMobile(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1);
+}
+
+/**
+ * Stabilní režim (výchozí na iPhonu): vestavěný limiter místo AudioWorkletu (Safari počítá AudioWorklet
+ * ve vlákně s nižší prioritou → při zátěži výpadky), větší zvuková rezerva a úsporné animace.
+ * Zvuk nástrojů se nemění.
+ */
+function loadStable(): boolean {
+  try {
+    const v = localStorage.getItem(STABLE_KEY);
+    if (v === 'on') return true;
+    if (v === 'off') return false;
+  } catch {
+    /* ignorovat */
+  }
+  return isAppleMobile();
+}
 
 /** Hlas = cokoli, co zní a jde zastavit (tón handpanu, generátor…). */
 export interface Voice {
@@ -26,7 +50,7 @@ export interface MasterChain {
   input: GainNode;
   master: GainNode;
   limiter: AudioNode;
-  kind: 'worklet' | 'fallback';
+  kind: 'worklet' | 'fallback' | 'native';
 }
 
 export const dbToGain = (db: number) => 10 ** (db / 20);
@@ -116,8 +140,14 @@ export const audio = $state({
   reductionDb: 0,
   limiterKind: null as MasterChain['kind'] | null,
   voices: 0,
-  error: ''
+  error: '',
+  stable: loadStable()
 });
+
+function applyLiteClass() {
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('lite', audio.stable);
+}
+applyLiteClass();
 
 const workletLoaded = new WeakSet<BaseAudioContext>();
 
@@ -125,7 +155,28 @@ const workletLoaded = new WeakSet<BaseAudioContext>();
  * Sestaví master řetězec v libovolném kontextu – živém i OfflineAudioContext (export).
  * Když AudioWorklet chybí, použije se tvrdě nastavený kompresor jako náhradní limiter.
  */
-export async function buildMasterChain(ctx: BaseAudioContext, masterDb: number): Promise<MasterChain> {
+/**
+ * Vestavěný omezovač špiček (stabilní režim, bez AudioWorkletu): WaveShaper, pod −3 dBFS přesně lineární
+ * (zvuk beze změny), nad tím měkce k −1,5 dBFS (rezerva na mezivzorkové špičky), vstup nad 0 dBFS = strop.
+ */
+function softCeiling(ctx: BaseAudioContext): WaveShaperNode {
+  const ws = ctx.createWaveShaper();
+  const n = 8193;
+  const k = 10 ** (-3 / 20);
+  const c = 10 ** (-1.5 / 20);
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    const a = Math.abs(x);
+    const y = a <= k ? a : k + (c - k) * Math.tanh((a - k) / (c - k));
+    curve[i] = Math.sign(x) * y;
+  }
+  ws.curve = curve;
+  ws.oversample = 'none';
+  return ws;
+}
+
+export async function buildMasterChain(ctx: BaseAudioContext, masterDb: number, opts: { native?: boolean } = {}): Promise<MasterChain> {
   const input = ctx.createGain();
   const master = ctx.createGain();
   master.gain.value = dbToGain(masterDb);
@@ -137,6 +188,7 @@ export async function buildMasterChain(ctx: BaseAudioContext, masterDb: number):
   let limiter: AudioNode;
   let kind: MasterChain['kind'];
   try {
+    if (opts.native) throw new Error('stabilní režim: vestavěný limiter');
     if (!ctx.audioWorklet) throw new Error('AudioWorklet není k dispozici');
     if (!workletLoaded.has(ctx)) {
       await ctx.audioWorklet.addModule(workletUrl);
@@ -150,7 +202,14 @@ export async function buildMasterChain(ctx: BaseAudioContext, masterDb: number):
       channelCountMode: 'explicit'
     });
     kind = 'worklet';
-  } catch {
+  } catch (err) {
+    if (opts.native) {
+      limiter = softCeiling(ctx);
+      kind = 'native';
+      input.connect(master).connect(dc).connect(limiter).connect(ctx.destination);
+      return { input, master, limiter, kind };
+    }
+    void err;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -3;
     comp.knee.value = 0;
@@ -205,7 +264,8 @@ class AudioEngine {
     }
 
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new Ctor({ latencyHint: 'interactive' });
+    // stabilní režim: větší rezerva výstupu (o něco delší odezva, méně výpadků při zátěži)
+    const ctx = new Ctor({ latencyHint: audio.stable ? 'balanced' : 'interactive' });
     this.ctx = ctx;
     audio.status = 'starting';
     void ctx.resume(); // ještě uvnitř gesta
@@ -213,7 +273,7 @@ class AudioEngine {
     ctx.onstatechange = () => this.syncState();
     this.starting = (async () => {
       try {
-        this.chain = await buildMasterChain(ctx, audio.masterDb);
+        this.chain = await buildMasterChain(ctx, audio.masterDb, { native: audio.stable });
         if (this.chain.limiter instanceof AudioWorkletNode) {
           this.chain.limiter.port.onmessage = (e: MessageEvent<number>) => {
             audio.reductionDb = e.data;
@@ -239,6 +299,28 @@ class AudioEngine {
     audio.status = ctx.state === 'running' ? 'running' : ctx.state === 'closed' ? 'off' : 'suspended';
     const out = (ctx as AudioContext & { outputLatency?: number }).outputLatency;
     audio.outputLatencyMs = out && Number.isFinite(out) ? out * 1000 : null;
+  }
+
+  /** Zapne/vypne stabilní režim. Zvukový kontext se zavře a při dalším dotyku vznikne s novým nastavením. */
+  async setStable(on: boolean): Promise<void> {
+    audio.stable = on;
+    applyLiteClass();
+    try {
+      localStorage.setItem(STABLE_KEY, on ? 'on' : 'off');
+    } catch {
+      /* ignorovat */
+    }
+    if (this.starting) await this.starting.catch(() => undefined);
+    const ctx = this.ctx;
+    if (!ctx) return;
+    this.stopAll();
+    this.ctx = null;
+    this.chain = null;
+    audio.status = 'off';
+    audio.limiterKind = null;
+    audio.reductionDb = 0;
+    await new Promise(r => setTimeout(r, 120));
+    try { await ctx.close(); } catch { /* */ }
   }
 
   setMasterDb(db: number) {

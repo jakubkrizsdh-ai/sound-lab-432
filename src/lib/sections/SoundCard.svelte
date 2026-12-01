@@ -2,6 +2,7 @@
   import { i18n, t } from '../i18n/index.svelte';
   import { audio, engine, playTone, MASTER_MAX_DB, MASTER_MIN_DB, MASTER_WARN_DB } from '../audio/engine.svelte';
   import { dbfs, num } from '../format';
+  import { rec } from '../recorder/store.svelte';
 
   async function test() {
     await engine.start();
@@ -25,7 +26,7 @@
         {#if audio.outputLatencyMs !== null} + {num(audio.outputLatencyMs, i18n.locale, 1)} ms{/if}
       </dd>
       <dt>{t('sound.limiter')}</dt>
-      <dd>{audio.limiterKind === 'worklet' ? t('sound.limiterWorklet') : t('sound.limiterFallback')}</dd>
+      <dd>{audio.limiterKind === 'worklet' ? t('sound.limiterWorklet') : audio.limiterKind === 'native' ? t('sound.limiterNative') : t('sound.limiterFallback')}</dd>
     {/if}
   </dl>
   <label class="master">
@@ -35,6 +36,10 @@
       oninput={(e) => engine.setMasterDb(+e.currentTarget.value)} />
   </label>
   {#if audio.masterDb > MASTER_WARN_DB}<p class="warn">{t('audio.masterWarn')}</p>{/if}
+  <label class="stable">
+    <input type="checkbox" checked={audio.stable} disabled={rec.state !== 'idle'} onchange={(e) => engine.setStable(e.currentTarget.checked)} />
+    <span><strong>{t('sound.stable')}</strong><br /><span class="hint">{t('sound.stableHint')}</span></span>
+  </label>
   <button class="btn primary" onclick={test}>{t('sound.testTone')}</button>
   <p class="hint">{t('sound.iosHint')}</p>
 </div>
@@ -52,6 +57,8 @@
   .loud, .warn { color: #f0a35a; }
   .warn, .hint { margin: 0; font-size: 12px; }
   .hint { color: var(--text-2); }
+  .stable { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; cursor: pointer; }
+  .stable input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--accent); flex: 0 0 22px; }
   .btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--accent); background: none; color: var(--accent); cursor: pointer; }
   .btn.primary { background: #e0b15a1a; }
 </style>

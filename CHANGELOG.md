@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 0.13.0 – 2026-12-01 – Stabilní zvuk pro iPhone
+- Zjištění od autora: nahrávka (REC) je čistá, přeskakuje jen to, co je slyšet → výpočet zvuku je v pořádku, iPhone nestíhá zvuk včas odeslat (výpadky výstupu).
+- Nastavení → Zvuk → **Stabilní zvuk** (na iPhonu/iPadu zapnuto automaticky):
+  - místo limiteru v AudioWorkletu (Safari ho počítá ve vlákně s nižší prioritou) jednoduchý vestavěný omezovač špiček (WaveShaper): pod −3 dBFS přesně lineární, strop −1,5 dBFS;
+  - větší zvuková rezerva výstupu (`latencyHint: 'balanced'`); odpadá 5 ms předstih limiteru;
+  - úsporné animace: záře polí handpanu bez rozmazaného stínu a jen 0,35 s (dřív až 3 s), kratší záblesky ostatních nástrojů.
+- Zvuk nástrojů beze změny: při běžné hlasitosti shodný s limiterem v AudioWorkletu (rozdíl 8·10⁻⁶ po vyrovnání 5 ms předstihu).
+- Přepnutí zavře zvukový kontext; nový vznikne při dalším dotyku. Během nahrávání nejde přepnout.
+
 ## 0.12.1 – 2026-12-01 – Test zvuku (diagnostika)
 - Nastavení → **Test zvuku**: na zařízení zahraje 12 s rychlou pasáž na handpan (stejnou cestou jako dotyk), nahraje výstup aplikace a změří: skoky hlasitosti, cvaknutí (skok mezi vzorky proti běžné hodnotě téže nahrávky), mezery ticha, zamrzání/zpomalení hodin zvuku (výpadky z přetížení) a rychlost výpočtu 24 tónů. Výsledek jde zkopírovat a nahrávku testu uložit/poslat.
 - Důvod: přeskakování handpanu na iPhonu se v Chrome nedá vyvolat; dvě opravy podle odhadu nepomohly. Test rozliší chybu výpočtu od přetížení zařízení.
