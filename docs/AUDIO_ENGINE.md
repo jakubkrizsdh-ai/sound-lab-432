@@ -135,3 +135,9 @@ Sběrnice: suchý signál + konvoluční prostor (generovaná IR 2,2 s, vyšší
 - `silenceOut(ctx, out, t, tau, from)`: doznění výstupu hlasu začíná z hlasitosti `from`, kterou hlas zná sám (handpan 0,42; nástroje hodnota výstupu při vzniku; bicí úroveň po přitlumení spočtená z času). Nečte se `AudioParam.value` a nespoléhá se na to, odkud prohlížeč začne první `setTargetAtTime`.
 - Přitlumení bubnu (`damp`): `setValueAtTime(level)` + `setTargetAtTime(0, τ = 70 ms)`.
 - Handpan nad 24 hlasů: ztlumí se hlas s nejnižší odhadnutou hlasitostí (síla × e^(−Δt·ln1000/doznění)).
+
+## Test zvuku (0.12.1) – `diag/audioTest.ts`
+- Pasáž 80 úderů (30× E4, 30× E4/G4/C4, 20× tremolo 60 ms), síla 0,8, přes `handpan/store.hit`.
+- Záznam: vlastní uzel `soundlab-recorder` na `engine.output`. Rozbor od prvního zvuku + 120 ms: skok = RMS 5 ms nad RMS 100 ms > 7 dB; cvaknutí = |x[i] − x[i−1]| > 3 × 99,9. percentil téže nahrávky; mezera = digitální ticho > 3 ms.
+- Hodiny: každé 4 ms dvojice (performance.now, currentTime); zpomalení = okno ≥ 150 ms, kde hodiny zvuku ušly < 60 % času; poměr celkem.
+- Výkon: OfflineAudioContext, 24 současných úderů, 4 s → poměr k reálnému času.

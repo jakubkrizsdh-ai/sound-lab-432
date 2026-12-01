@@ -3,6 +3,7 @@
   import { offlineReady } from '../pwa';
   import SoundCard from './SoundCard.svelte';
   import TuningCard from './TuningCard.svelte';
+  import AudioTestCard from '../diag/AudioTestCard.svelte';
 </script>
 
 <section class="settings">
@@ -20,6 +21,7 @@
   </div>
 
   <SoundCard />
+  <AudioTestCard />
   <TuningCard />
 
   <div class="card">

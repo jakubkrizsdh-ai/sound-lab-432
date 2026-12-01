@@ -49,6 +49,7 @@
 | D46 | 2026-11-27 | Cajon jako samostatný modul se zónami přední desky a přepínačem strun | Mřížka padů | Odpovídá hře na skutečný cajon (slap nahoře, bas uprostřed) |
 | D47 | 2026-11-30 | Odstranit conga, bonga, cajon (revert 0.10.0 a 0.11.0); skladby jejich stopy vynechají | Ladit ovládání | Autor: nedá se na ně hrát |
 | D48 | 2026-11-30 | Doznění hlasu vždy ze známé hlasitosti (`silenceOut(..., from)`), handpan krade nejtišší hlas | `cancelScheduledValues` + `setTargetAtTime` bez výchozí hodnoty (0.9.4) | Regrese: starý tón mohl při ztlumení vyskočit (přeskakování handpanu) |
+| D49 | 2026-12-01 | Diagnostika zvuku v aplikaci (měření na zařízení autora) před další opravou | Další oprava podle odhadu | Dvě opravy přeskakování handpanu na iPhonu nepomohly, v Chrome se chyba nedá vyvolat |
 | D41 | 2026-11-26 | (zrušeno v D42) Tomy a kopák s vrstvou harmonických alikvót | Ponechat čisté sinusové tělo | Reproduktor telefonu nezahraje 100–200 Hz → výška bubnu na iPhonu skákala; alikvóty ji nesou, na plných reproduktorech hlasitost beze změny |
 
 ## Grafické podklady

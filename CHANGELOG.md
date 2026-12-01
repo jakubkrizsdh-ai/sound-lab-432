@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 0.12.1 – 2026-12-01 – Test zvuku (diagnostika)
+- Nastavení → **Test zvuku**: na zařízení zahraje 12 s rychlou pasáž na handpan (stejnou cestou jako dotyk), nahraje výstup aplikace a změří: skoky hlasitosti, cvaknutí (skok mezi vzorky proti běžné hodnotě téže nahrávky), mezery ticha, zamrzání/zpomalení hodin zvuku (výpadky z přetížení) a rychlost výpočtu 24 tónů. Výsledek jde zkopírovat a nahrávku testu uložit/poslat.
+- Důvod: přeskakování handpanu na iPhonu se v Chrome nedá vyvolat; dvě opravy podle odhadu nepomohly. Test rozliší chybu výpočtu od přetížení zařízení.
+
 ## 0.12.0 – 2026-11-30 – Bez conga/bonga/cajonu, oprava přeskakování
 - Odstraněny nástroje **Conga, Bonga a Cajon** (podle autora se na ně nedalo hrát). Uložené skladby se načtou bez jejich stop; naposledy vybraný nástroj se vrátí na handpan.
 - Oprava: handpan (a další nástroje) při rychlé hře občas „přeskočil“ – při ztlumení předchozího tónu mohl prohlížeč (podezření na Safari) začít doznění z hodnoty 1 místo ze skutečné hlasitosti, starý tón krátce hlasitě vyskočil. Regrese z 0.9.4. Nyní každý hlas zná svou hlasitost a doznění z ní začíná vždy (handpan, nástroje, bicí i přitlumení bubnů).

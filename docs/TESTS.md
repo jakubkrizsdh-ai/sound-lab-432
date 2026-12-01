@@ -159,3 +159,11 @@ Simulace: první automatizace výstupu `setTargetAtTime` začne z výchozí hodn
 | 0.12.0 | běžný Chrome | −21,6 dBFS | 5,4 dB | 0 |
 
 Zvuk beze změny: handpan 1 úder, handpan / kalimba / kotel rychlé opakování – max. rozdíl vzorků proti 0.11.0 ≤ 3,6e-7. Načtení skladby se stopami conga / bonga / cajon → stopy vynechány (test). Ověřit na iPhonu autorem.
+
+## Test zvuku – ověření detektoru, 0.12.1 (2026-12-01, Chrome 390 px)
+| Situace | Skoky > 7 dB | Cvaknutí (max ×) | Hodiny: zpomalení / poměr | Závěr testu |
+| --- | --- | --- | --- | --- |
+| běžný Chrome | 0 | 0 (2,6×) | 0 / 1,000 | nic nenalezeno ✔ |
+| 0.12.0 + simulace Safari | 0 | 0 (1,5×) | 0 / 1,000 | nic nenalezeno ✔ |
+| kód 0.11.0 + simulace Safari (známá chyba) | 3 | 31 (6,5×) | 0 / 1,000 | chyba výpočtu ✔ |
+| umělé přetížení zvukového vlákna (5 ms / blok) | 1 | 0 (2,4×) | 58 / 0,575 | přetížení ✔ |
