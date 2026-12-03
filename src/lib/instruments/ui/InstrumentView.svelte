@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { i18n, t } from '../../i18n/index.svelte';
+  import { has, i18n, t } from '../../i18n/index.svelte';
   import { num, dbfs } from '../../format';
   import { audio, engine, MASTER_MAX_DB, MASTER_MIN_DB, MASTER_WARN_DB } from '../../audio/engine.svelte';
   import type { Pitch } from '../../tuning/systems';
@@ -129,7 +129,7 @@
     {:else}
       <Keys {notes} keys={labels} />
     {/if}
-    <p class="hint">{t(`ins.hint.${id}` as never)}</p>
+    {#if has(`ins.hint.${id}`)}<p class="hint">{t(`ins.hint.${id}` as never)}</p>{/if}
   </div>
 
   <aside class="side">

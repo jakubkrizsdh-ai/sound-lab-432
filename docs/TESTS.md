@@ -179,3 +179,7 @@ Zvuk beze změny: handpan 1 úder, handpan / kalimba / kotel rychlé opakování
 - Při běžné hlasitosti: výstup WaveShaper = AudioWorklet posunutý o 5,00 ms (předstih), rozdíl po vyrovnání 8,0e-6. ✔
 - Prohlížeč s identitou iPhonu: režim zapnut automaticky, třída `lite`, limiter „Vestavěný“; vypnutí → AudioWorklet, opětovné zapnutí → vestavěný, bez chyb. ✔
 - Na iPhonu ověří autor.
+
+## Dlouhé podržení – 0.13.1 (2026-12-03, Chrome 390 px)
+- Flétna bez nápovědy o držení klávesy, klavír jen rozložení klávesnice, syntezátor „Vyberte zvuk nahoře.“ ✔
+- `user-select: none` pro tělo stránky, klávesy i texty; pole pro psaní `text`. `-webkit-touch-callout: none` platí jen v Safari – ověří autor na iPhonu. ✔

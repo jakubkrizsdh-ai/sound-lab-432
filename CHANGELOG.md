@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 0.13.1 – 2026-12-03 – Dlouhé podržení nepřeruší hru
+- Odstraněna nápověda „Tón zní, dokud držíte klávesu…“ (flétna, klavír, syntezátor); u klavíru zůstává rozložení klávesnice, u syntezátoru výběr zvuku.
+- Celá aplikace: dlouhé podržení už nevybírá text ani nenabízí kopírování (iPhone) – výjimkou jsou jen pole pro psaní (název nahrávky, výsledek testu zvuku).
+
 ## 0.13.0 – 2026-12-01 – Stabilní zvuk pro iPhone
 - Zjištění od autora: nahrávka (REC) je čistá, přeskakuje jen to, co je slyšet → výpočet zvuku je v pořádku, iPhone nestíhá zvuk včas odeslat (výpadky výstupu).
 - Nastavení → Zvuk → **Stabilní zvuk** (na iPhonu/iPadu zapnuto automaticky):

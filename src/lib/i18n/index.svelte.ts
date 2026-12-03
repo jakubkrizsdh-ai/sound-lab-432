@@ -33,6 +33,11 @@ export function setLocale(locale: Locale): void {
 }
 
 /** Přeloží klíč do aktuálního jazyka. */
+/** Existuje text pod tímto klíčem? (volitelné texty, např. nápověda nástroje) */
+export function has(key: string): boolean {
+  return key in cs;
+}
+
 export function t(key: MessageKey): string {
   return dictionaries[i18n.locale][key] ?? cs[key];
 }
